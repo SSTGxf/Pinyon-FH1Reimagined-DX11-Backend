@@ -2627,7 +2627,7 @@ public partial class MainWindow : Window
     {
         _graphicsSettings = result.Settings;
         SelectTag(GraphicsApiComboBox, result.Settings.GraphicsApi ?? "vulkan");
-        SelectTag(GpuComboBox, result.Settings.D3d11Adapter ?? "GTX");
+        SelectTag(GpuComboBox, result.Settings.D3d11Adapter ?? "Auto");
         SelectTag(ResolutionComboBox, result.Settings.ResolutionScale.ToString());
         SelectTag(OutputScalingComboBox, string.IsNullOrWhiteSpace(result.Settings.OutputScaling)
             ? "bilinear" : result.Settings.OutputScaling);
