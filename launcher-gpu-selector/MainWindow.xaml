@@ -713,9 +713,9 @@
                         <TextBlock Grid.Row="2" Text="GPU (DirectX 11)" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,14,0,0"/>
                         <ComboBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" x:Name="GpuComboBox" Margin="0,14,0,0"
                                   SelectedIndex="0" AutomationProperties.Name="GPU">
-                            <ComboBoxItem Tag="GTX">NVIDIA GeForce GTX 570</ComboBoxItem>
+                            <ComboBoxItem Tag="GTX 570">NVIDIA GeForce GTX 570</ComboBoxItem>
                             <ComboBoxItem Tag="RX 5700 XT">AMD Radeon RX 5700 XT</ComboBoxItem>
-                            <ComboBoxItem Tag="">Auto (let the game pick)</ComboBoxItem>
+                            <ComboBoxItem Tag="Auto">Auto (let the game pick)</ComboBoxItem>
                         </ComboBox>
                         <TextBlock Grid.Row="3" Grid.ColumnSpan="5" x:Name="ResolutionLineText" Margin="0,14,0,0"
                                    FontSize="13.5" Foreground="{StaticResource FogBrush}" TextWrapping="Wrap"
