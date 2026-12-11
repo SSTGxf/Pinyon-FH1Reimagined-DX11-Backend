@@ -11,9 +11,9 @@ param(
     [int]$ResolutionScale = 1,
     [ValidateSet('vulkan', 'd3d11')]
     [string]$GraphicsApi = 'vulkan',
-    # Direct3D 11 adapter index (-1 = first FL 11_0 adapter, -2 = WARP).
-    [ValidateRange(-2, 64)]
-    [int]$D3d11Adapter = -1,
+    # This SDK selects by adapter description, not enumeration index.
+    [ValidateSet('Auto', 'GTX 570', 'RX 5700 XT', 'GTX')]
+    [string]$D3d11Adapter = 'Auto',
     [ValidateSet('bilinear', 'cas', 'fsr', 'fsr2', 'fsr3', 'dlss')]
     [string]$OutputScaling = 'bilinear',
     [ValidateSet('true', 'false')]
@@ -52,6 +52,14 @@ $configPath = Join-Path $configDirectory 'pinyon_shift.toml'
 $backupDirectory = Join-Path $configDirectory 'backups'
 . (Join-Path $PSScriptRoot 'host-config.ps1')
 
+function Get-D3d11AdapterTag([string]$Text) {
+    $value = (Get-TomlValue $Text 'd3d11_adapter' '""').Trim('"')
+    # Legacy numeric indices are not stable across sessions. Require a new pick.
+    if ($value -match 'GTX') { return 'GTX 570' }
+    if ($value -match 'RX 5700 XT') { return 'RX 5700 XT' }
+    return 'Auto'
+}
+
 function Get-DefaultConfigText {
     @'
 # Pinyon Shift host configuration.
@@ -88,6 +96,7 @@ keybind_back = "Tab,M"
 keybind_start = "Escape"
 d3d12_allow_variable_refresh_rate_and_tearing = false
 gpu_backend = "vulkan"
+d3d11_adapter = ""
 gpu_record_thread = true
 vsync = true
 host_present_fps_limit = 0
@@ -310,7 +319,7 @@ function Get-SettingsResult([string]$Text, [string]$BackupPath, [string]$Operati
             game_preset = Get-GamePreset $Text
             resolution_scale = $resolutionScale
             graphics_api = $graphicsApi
-            d3d11_adapter = [int](Get-TomlValue $Text 'd3d11_adapter' '-1')
+            d3d11_adapter = Get-D3d11AdapterTag $Text
             output_scaling = (Get-TomlValue $Text 'present_effect' '"bilinear"').Trim('"').ToLowerInvariant()
             # Where the image lands, for the launcher's resolution line.
             fullscreen = (Get-TomlValue $Text 'fullscreen' 'true') -eq 'true'
@@ -427,7 +436,8 @@ switch ($Action) {
             $text = Set-TomlValue $text 'present_effect' ('"' + $OutputScaling + '"')
         }
         if ($bound.ContainsKey('D3d11Adapter')) {
-            $text = Set-TomlValue $text 'd3d11_adapter' ([string]$D3d11Adapter)
+            $adapterName = if ($D3d11Adapter -eq 'Auto') { '' } elseif ($D3d11Adapter -eq 'GTX') { 'GTX 570' } else { $D3d11Adapter }
+            $text = Set-TomlValue $text 'd3d11_adapter' ('"' + $adapterName + '"')
         }
         if ($bound.ContainsKey('Anisotropy')) {
             $override = switch ($Anisotropy) { 0 { -1 } 4 { 3 } 8 { 4 } 16 { 5 } }
