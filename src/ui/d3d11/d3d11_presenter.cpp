@@ -555,7 +555,7 @@ bool D3D11Presenter::CopyGuestOutputToPresent(uint32_t mailbox_index) {
                            size_t(mapped.RowPitch) * (desc.Height / 2);
       const uint32_t* pixels = reinterpret_cast<const uint32_t*>(row);
       uint32_t pixel_sum = 0;
-      for (uint32_t i = 0; i < 16; ++i) pixel_sum += pixels[i];
+      for (uint32_t i = 0; i < std::min<uint32_t>(16, desc.Width); ++i) pixel_sum += pixels[i];
       REXLOG_INFO("D3D11Presenter: present copy {}x{} row_pitch={} pixel_sum=0x{:08X}",
                   desc.Width, desc.Height, mapped.RowPitch, pixel_sum);
     }
@@ -769,7 +769,7 @@ bool D3D11Presenter::PresentGuestOutputTexture(GuestOutputRefreshContext& contex
   if (PresentDeviceIsSeparate()) {
     resource->QueryInterface(IID_PPV_ARGS(&keyed_mutex));
   }
-  if (keyed_mutex && FAILED(keyed_mutex->AcquireSync(0, 500))) {
+  if (keyed_mutex && keyed_mutex->AcquireSync(0, 500) != S_OK) {
     return fail("shared mailbox busy");
   }
   device_context->Draw(4, 0);
@@ -877,9 +877,9 @@ Presenter::PaintResult D3D11Presenter::PaintAndPresentImpl(bool execute_ui_drawe
       separate_present ? present_paint_.depth_stencil_state.Get() : depth_stencil_state_.Get();
   ID3D11RasterizerState* paint_rasterizer =
       separate_present ? present_paint_.rasterizer_state.Get() : rasterizer_state_.Get();
-  const uint32_t back_buffer_index = std::min(
-      paint_context.swap_chain->GetCurrentBackBufferIndex(),
-      PaintContext::kSwapChainBufferCount - 1);
+  // D3D11 renders through logical buffer zero; DXGI rotates flip buffers.
+  // GetCurrentBackBufferIndex is not the D3D11 RTV selection mechanism.
+  constexpr uint32_t back_buffer_index = 0;
   ID3D11RenderTargetView* back_buffer_rtv =
       paint_context.swap_chain_rtvs[back_buffer_index].Get();
   if (!back_buffer_rtv) {
@@ -923,7 +923,7 @@ Presenter::PaintResult D3D11Presenter::PaintAndPresentImpl(bool execute_ui_drawe
     // and the frame must not be discarded.
     if (!paint_mutex) {
       // Paint straight away.
-    } else if (SUCCEEDED(paint_mutex->AcquireSync(1, 500))) {
+    } else if (paint_mutex->AcquireSync(1, 500) == S_OK) {
       paint_mutex_held = true;
     } else {
       // Test log: a timeout here means the render device is still blitting
@@ -1279,6 +1279,12 @@ D3D11Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(
       is_vsync_implicit_out = false;
       return SurfacePaintConnectResult::kSuccessUnchanged;
     }
+    // ResizeBuffers requires that the context also release its bound RTV.
+    ID3D11DeviceContext* resize_context = PresentDeviceIsSeparate()
+        ? present_context_ : provider_.GetImmediateContext();
+    if (resize_context) {
+      resize_context->OMSetRenderTargets(0, nullptr, nullptr);
+    }
     // Release the buffer views before resizing.
     for (Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv_ref :
          paint_context.swap_chain_rtvs) {
@@ -1287,6 +1293,7 @@ D3D11Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(
     for (Microsoft::WRL::ComPtr<ID3D11Texture2D>& buffer_ref : paint_context.swap_chain_buffers) {
       buffer_ref.Reset();
     }
+    if (resize_context) resize_context->Flush();
     bool swap_chain_resized =
         SUCCEEDED(paint_context.swap_chain->ResizeBuffers(
             0, UINT(new_swap_chain_width), UINT(new_swap_chain_height), DXGI_FORMAT_UNKNOWN, 0));
@@ -1438,8 +1445,8 @@ bool D3D11Presenter::AcquireSwapChainBuffers(PaintContext& paint_context) {
     REXLOG_ERROR("D3D11Presenter: Failed to query the swap chain description");
     return false;
   }
-  const uint32_t buffer_count =
-      std::min<uint32_t>(desc.BufferCount, PaintContext::kSwapChainBufferCount);
+  // Only the logical writable backbuffer is needed on D3D11, including blt.
+  const uint32_t buffer_count = 1;
   for (uint32_t i = 0; i < buffer_count; ++i) {
     HRESULT get_result = paint_context.swap_chain->GetBuffer(
         i, IID_PPV_ARGS(&paint_context.swap_chain_buffers[i]));
