@@ -1,5 +1,12 @@
 # Pinyon-FH1Reimagined-DX11-Backend
 
+<p align="center">
+  <img src="https://img.shields.io/badge/TYPE-Backend-17b8a6?style=for-the-badge" alt="TYPE Backend" />
+  <img src="https://img.shields.io/badge/GAME-FH1-64748b?style=for-the-badge" alt="GAME FH1" />
+  <img src="https://img.shields.io/badge/API-D3D11-2563eb?style=for-the-badge" alt="API D3D11" />
+  <img src="https://img.shields.io/badge/TARGET-GTX%20570-22c55e?style=for-the-badge" alt="TARGET GTX 570" />
+</p>
+
 A Direct3D 11 graphics backend for Pinyon Shift — the Forza Horizon 1
 recompiler / ReImagined runtime. It exists for one reason: to run FH1 on a
 GeForce GTX 570, a card the backend is built on and tuned to the limits of,
