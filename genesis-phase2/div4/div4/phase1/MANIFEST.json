@@ -1,0 +1,14 @@
+{
+  "source": "genesis-overhaul/div4/div4 (Phase I, preserved unmodified)",
+  "sha256": {
+    "__init__.py": "a88a95a662ac35c5f6989a67b0a3649480d4f209f0fb79fcc3978896e6226c30",
+    "azimuth.py": "3270b4298d0e1faac5baeaaca5927b15842d6c16e129ae5eb652a6c01a965147",
+    "chl8266mon.py": "8f386be5f57c5ea21e66d301f4d9f21c3e3ae45cd42fb462f95e0d9465fea9a7",
+    "ferrox.py": "7d70e360350f03c208b64959dda33a85b69ccac85881f4a6bcac0c16952b6c9b",
+    "nfg.py": "fc4538b3be9090fbc443ee88bb9043027c0bc9ff59132f5981cc717608efc0b0",
+    "pinyon_rhi.py": "a0b8a76383ac7284ea30a869afb9d34240a9105f7d9c3b0012d63f8980cf7348",
+    "scarlett.py": "08fb386b51abd89b45cc6210d48d55c5ddd9487f3eeb4547538d78fc2feed9f8",
+    "splitframe.py": "c51860c03ea1b447afa7f5059d80160d7082e41059537234a5fcb620f53792e9",
+    "vodka.py": "c4da3eb89826672e4f20ad642863e6c659cbd9beac874a8fe39b1b3bb85ddf17"
+  }
+}
